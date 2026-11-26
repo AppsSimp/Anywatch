@@ -2,6 +2,7 @@ package com.anywatch.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -487,7 +488,7 @@ private fun PermissionsTab(
     val accessibilityOk = AnywatchAccessibilityService.isEnabled(context)
     val overlayOk = Settings.canDrawOverlays(context)
     val notificationListenerOk = MediaListenerService.isPermissionGranted(context)
-    val pm = context.getSystemService(ComponentActivity.POWER_SERVICE) as? PowerManager
+    val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
     val batteryOk = pm?.isIgnoringBatteryOptimizations(context.packageName) == true
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
