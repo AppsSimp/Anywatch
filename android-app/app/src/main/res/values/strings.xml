@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anywatch</string>
+    <string name="accessibility_service_label">Anywatch Handoff &amp; Remote</string>
+    <string name="accessibility_service_description">Tracks foreground media apps, executes account_sync steps without screenshots, and intercepts TV remote trigger keys.</string>
+    <string name="media_listener_label">Anywatch Media Session Listener</string>
+    <string name="notification_channel_service">Anywatch Background Service</string>
+    <string name="notification_channel_ttl">Anywatch Handoff Queue</string>
+    <string name="notification_ttl_unlock">Anywatch: разблокируйте для продолжения просмотра</string>
+</resources>

@@ -1,0 +1,43 @@
+{
+  "protocol_version": "1.0",
+  "ports": {
+    "discovery_udp": 45454,
+    "device_http_ws": 45455,
+    "local_extension_bridge": 45456,
+    "wol_udp": 9
+  },
+  "discovery": {
+    "broadcast_address": "255.255.255.255",
+    "beacon_interval_ms": 3000,
+    "device_offline_ttl_ms": 10000,
+    "beacon_type": "BEACON",
+    "discover_type": "DISCOVER"
+  },
+  "handoff": {
+    "default_ttl_seconds": 60,
+    "modes": [
+      "direct_parse",
+      "account_sync"
+    ]
+  },
+  "device_types": [
+    "android_mobile",
+    "android_tv",
+    "windows_pc"
+  ],
+  "capabilities": [
+    "video_handoff",
+    "game_mode_receiver",
+    "game_mode_sender"
+  ],
+  "local_bridge": {
+    "host": "127.0.0.1",
+    "ws_path": "/ws/extension",
+    "state_path": "/extension/state",
+    "extract_command": "EXTRACT_AND_PAUSE"
+  },
+  "game_mode": {
+    "cancel_toast_duration_ms": 3000,
+    "default_moonlight_app_name": "Steam Big Picture"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "app_id": "ru.kinopoisk",
+  "display_name": "Кинопоиск",
+  "package_android": "ru.kinopoisk",
+  "package_tv": "ru.kinopoisk.tv",
+  "web_domains": [
+    "hd.kinopoisk.ru",
+    "kinopoisk.ru"
+  ],
+  "default_mode": "account_sync",
+  "pause_before_handoff": true,
+  "sync_delay_ms": 1200,
+  "account_sync_steps": [
+    {
+      "action": "launch_app"
+    },
+    {
+      "action": "wait_for_text",
+      "value": "Продолжить просмотр",
+      "timeout_ms": 5000
+    },
+    {
+      "action": "click_first_child",
+      "target_text": "Продолжить просмотр"
+    }
+  ],
+  "direct_parse": {
+    "supports_deeplink_time": false
+  }
+}

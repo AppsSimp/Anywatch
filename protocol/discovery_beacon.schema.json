@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anywatch.local/protocol/discovery_beacon.schema.json",
+  "title": "Anywatch Discovery Beacon",
+  "description": "UDP broadcast packet sent on port 45454 for LAN device discovery.",
+  "type": "object",
+  "required": [
+    "type",
+    "protocol_version",
+    "device_id",
+    "device_name",
+    "device_type",
+    "http_port",
+    "capabilities"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["BEACON", "DISCOVER"]
+    },
+    "protocol_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "device_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "device_type": {
+      "type": "string",
+      "enum": ["android_mobile", "android_tv", "windows_pc"]
+    },
+    "http_port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 45455
+    },
+    "mac_address": {
+      "type": ["string", "null"],
+      "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

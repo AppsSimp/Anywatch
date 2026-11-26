@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anywatch Overlay</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Mode 1: Apple NameDrop-style edge light wave (click-through) -->
+  <div id="mode-animation" class="mode-layer hidden">
+    <div class="namedrop-wave"></div>
+    <div class="namedrop-badge" id="animation-badge">
+      <span class="pulse-dot"></span>
+      <span id="animation-label">Anywatch Handoff</span>
+    </div>
+  </div>
+
+  <!-- Mode 2: Compact glassmorphic LAN device picker -->
+  <div id="mode-picker" class="mode-layer hidden">
+    <div id="picker-card" class="glass-card picker-card">
+      <div class="picker-header">
+        <div class="picker-title-wrap">
+          <span class="brand-dot"></span>
+          <span class="picker-title">Anywatch</span>
+        </div>
+        <button id="picker-close" class="icon-btn" title="Закрыть (Esc)">✕</button>
+      </div>
+
+      <div id="media-preview" class="media-preview hidden">
+        <div class="media-label">Текущее видео</div>
+        <div id="media-title" class="media-title">—</div>
+      </div>
+
+      <div class="devices-section-label">Устройства в сети</div>
+      <div id="devices-list" class="devices-list"></div>
+    </div>
+  </div>
+
+  <!-- Mode 3: 3-second Game Mode cancel toast -->
+  <div id="mode-game-toast" class="mode-layer hidden">
+    <div id="toast-card" class="glass-card game-toast">
+      <div class="toast-content">
+        <span class="game-icon">🎮</span>
+        <span id="toast-message" class="toast-message">
+          Anywatch: передаю Steam Big Picture на ТВ...
+        </span>
+        <button id="toast-cancel" class="cancel-btn">Отмена</button>
+      </div>
+      <div class="toast-progress-track">
+        <div id="toast-progress-bar" class="toast-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

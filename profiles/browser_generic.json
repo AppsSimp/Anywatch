@@ -1,0 +1,20 @@
+{
+  "app_id": "org.chromium.generic",
+  "display_name": "Browser",
+  "package_android": "com.android.chrome",
+  "package_tv": null,
+  "web_domains": [
+    "*"
+  ],
+  "default_mode": "direct_parse",
+  "pause_before_handoff": true,
+  "sync_delay_ms": 500,
+  "account_sync_steps": [
+    {
+      "action": "launch_app"
+    }
+  ],
+  "direct_parse": {
+    "supports_deeplink_time": false
+  }
+}

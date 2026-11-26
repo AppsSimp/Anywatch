@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anywatch.local/protocol/handoff_payload.schema.json",
+  "title": "Anywatch Handoff Payload",
+  "description": "Payload sent via POST /handoff on port 45455 to transfer video playback.",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "event_id",
+    "sender_device",
+    "payload",
+    "ttl_seconds"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sender_device": {
+      "type": "object",
+      "required": ["device_id", "device_name", "device_type"],
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device_type": {
+          "type": "string",
+          "enum": ["android_mobile", "android_tv", "windows_pc"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object",
+      "required": ["app_id", "mode", "timestamp_ms", "metadata"],
+      "properties": {
+        "app_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["direct_parse", "account_sync"]
+        },
+        "timestamp_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata": {
+          "type": "object",
+          "required": ["title"],
+          "properties": {
+            "title": {
+              "type": ["string", "null"]
+            },
+            "subtitle": {
+              "type": ["string", "null"]
+            },
+            "artwork_url": {
+              "type": ["string", "null"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "direct_url": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ttl_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 60
+    }
+  },
+  "additionalProperties": false
+}

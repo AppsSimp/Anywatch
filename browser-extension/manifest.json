@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Anywatch Bridge",
+  "version": "1.0.0",
+  "description": "Bridge between your browser and local Anywatch daemon for seamless video handoff.",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://youtu.be/*",
+    "*://*.kinopoisk.ru/*",
+    "*://hd.kinopoisk.ru/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Anywatch Bridge",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "app_id": "com.google.android.youtube",
+  "display_name": "YouTube",
+  "package_android": "com.google.android.youtube",
+  "package_tv": "com.google.android.youtube.tv",
+  "web_domains": [
+    "youtube.com",
+    "youtu.be",
+    "m.youtube.com"
+  ],
+  "default_mode": "direct_parse",
+  "pause_before_handoff": true,
+  "sync_delay_ms": 300,
+  "account_sync_steps": [
+    {
+      "action": "launch_app"
+    },
+    {
+      "action": "wait_for_text",
+      "value": "История",
+      "timeout_ms": 4000
+    },
+    {
+      "action": "click_first_child",
+      "target_text": "История"
+    }
+  ],
+  "direct_parse": {
+    "supports_deeplink_time": true,
+    "deeplink_template": "https://youtu.be/{video_id}?t={seconds}"
+  }
+}
