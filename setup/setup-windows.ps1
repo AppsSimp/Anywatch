@@ -39,6 +39,10 @@ New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 $DistExe = Join-Path $DistDir "anywatch.exe"
 if ($ExePath -ne $DistExe) {
     Copy-Item -Path $ExePath -Destination $DistExe -Force
+    $SrcDll = Join-Path (Split-Path -Parent $ExePath) "WebView2Loader.dll"
+    if (Test-Path $SrcDll) {
+        Copy-Item -Path $SrcDll -Destination (Join-Path $DistDir "WebView2Loader.dll") -Force
+    }
     $ExePath = $DistExe
 }
 Write-Host "[OK] Бинарник готов: $ExePath" -ForegroundColor Green
