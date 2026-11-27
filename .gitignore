@@ -14,8 +14,11 @@ android-app/.idea/
 *.ap_
 *.dex
 
-# Node / OS
+# Node / OS / Setup artifacts
 node_modules/
 .DS_Store
 Thumbs.db
 *.log
+dist/
+setup/platform-tools/
+setup/*.zip
