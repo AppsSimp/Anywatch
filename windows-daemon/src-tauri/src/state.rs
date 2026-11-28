@@ -226,6 +226,7 @@ impl AppState {
 
         match payload.action {
             GameModeAction::StartStream => {
+                ensure_sunshine_running().await;
                 if payload.launch_big_picture {
                     open_url_shell("steam://open/bigpicture");
                 }
@@ -285,6 +286,19 @@ impl AppState {
     }
 
     async fn execute_game_mode_to_tv(&self) {
+        self.execute_sunshine_stream(None, DEFAULT_MOONLIGHT_APP_NAME, true)
+            .await;
+    }
+
+    pub async fn execute_sunshine_stream(
+        &self,
+        target_device_id: Option<&str>,
+        moonlight_app_name: &str,
+        launch_big_picture: bool,
+    ) {
+        // 0. Ensure Sunshine is running on this PC
+        ensure_sunshine_running().await;
+
         // 1. Optional TV Webhook (e.g. Home Assistant / smart plug / IR blaster)
         if let Some(webhook_url) = self.tv_webhook_url.read().await.clone() {
             if !webhook_url.is_empty() {
@@ -295,11 +309,18 @@ impl AppState {
             }
         }
 
-        // 2. Find target TV from LAN discovery
-        let tv_opt = self.discovery.find_first_tv().await;
+        // 2. Find target device (explicit ID or first Android TV) from LAN discovery
+        let devices = self.discovery.list_devices().await;
+        let tv_opt = match target_device_id {
+            Some(id) => devices.into_iter().find(|d| d.device_id == id),
+            None => devices
+                .into_iter()
+                .find(|d| d.device_type == crate::protocol::DeviceType::AndroidTv),
+        };
+
         let tv_mac = tv_opt
             .as_ref()
-            .and_then(|d| d.beacon.mac_address.clone())
+            .and_then(|d| d.mac_address.clone())
             .or_else(|| self.preferred_tv_mac.try_read().ok().and_then(|g| g.clone()));
 
         if let Some(mac) = tv_mac {
@@ -309,7 +330,7 @@ impl AppState {
         }
 
         if let Some(tv) = tv_opt {
-            let url = format!("http://{}:{}/game-mode", tv.ip, tv.beacon.http_port);
+            let url = format!("http://{}:{}/game-mode", tv.ip, tv.http_port);
             let payload = GameModePayload {
                 protocol_version: PROTOCOL_VERSION.to_string(),
                 action: GameModeAction::StartStream,
@@ -319,8 +340,8 @@ impl AppState {
                     .clone()
                     .unwrap_or_else(|| "00:00:00:00:00:00".to_string()),
                 monitor_index: 0,
-                launch_big_picture: true,
-                moonlight_app_name: DEFAULT_MOONLIGHT_APP_NAME.to_string(),
+                launch_big_picture,
+                moonlight_app_name: moonlight_app_name.to_string(),
             };
 
             let client = reqwest::Client::builder()
@@ -330,14 +351,19 @@ impl AppState {
 
             match client.post(&url).json(&payload).send().await {
                 Ok(resp) => {
-                    tracing::info!(status = %resp.status(), target = %url, "Sent POST /game-mode to TV");
+                    tracing::info!(
+                        status = %resp.status(),
+                        target = %url,
+                        app = %moonlight_app_name,
+                        "Sent POST /game-mode to target"
+                    );
                 }
                 Err(e) => {
-                    tracing::warn!(target = %url, "Failed to send POST /game-mode to TV: {}", e);
+                    tracing::warn!(target = %url, "Failed to send POST /game-mode: {}", e);
                 }
             }
         } else {
-            tracing::warn!("No Android TV discovered on LAN for game mode handoff");
+            tracing::warn!("No target device discovered on LAN for Sunshine stream");
         }
     }
 
@@ -373,6 +399,45 @@ pub fn open_url_shell(target: &str) {
         );
     }
     tracing::info!(target = %target, "Executed ShellExecuteW");
+}
+
+/// Ensures Sunshine is running locally, launching `D:\Programs\Sunshine.lnk` (or fallback paths) if needed.
+pub async fn ensure_sunshine_running() {
+    let already_up = tokio::task::spawn_blocking(|| {
+        use std::net::{SocketAddr, TcpStream};
+        for port in [47989u16, 47990u16, 47984u16] {
+            let addr: SocketAddr = ([127, 0, 0, 1], port).into();
+            if TcpStream::connect_timeout(&addr, Duration::from_millis(150)).is_ok() {
+                return true;
+            }
+        }
+        false
+    })
+    .await
+    .unwrap_or(false);
+
+    if already_up {
+        tracing::info!("Sunshine is already running locally");
+        return;
+    }
+
+    let mut candidates: Vec<String> = Vec::new();
+    if let Ok(custom) = std::env::var("ANYWATCH_SUNSHINE_PATH") {
+        if !custom.trim().is_empty() {
+            candidates.push(custom);
+        }
+    }
+    candidates.push(r"D:\Programs\Sunshine.lnk".to_string());
+    candidates.push(r"D:\Programs\Sunshine\sunshine.exe".to_string());
+    candidates.push(r"C:\Program Files\Sunshine\sunshine.exe".to_string());
+
+    if let Some(path) = candidates.into_iter().find(|p| std::path::Path::new(p).exists()) {
+        tracing::info!(path = %path, "Launching Sunshine for screen/game streaming");
+        open_url_shell(&path);
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+    } else {
+        tracing::warn!("Sunshine executable/shortcut not found (checked D:\\Programs\\Sunshine.lnk)");
+    }
 }
 
 pub fn local_http_port() -> u16 {

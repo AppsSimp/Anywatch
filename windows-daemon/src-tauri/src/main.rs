@@ -229,6 +229,27 @@ async fn send_handoff(
 }
 
 #[tauri::command]
+async fn start_sunshine_stream(
+    target_device_id: String,
+    app_name: Option<String>,
+    launch_big_picture: Option<bool>,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let app = app_name.unwrap_or_else(|| "Desktop".to_string());
+    let big_pic = launch_big_picture.unwrap_or(false);
+    let st = state.inner().clone();
+    tokio::spawn(async move {
+        st.show_overlay_mode("animation", json!({ "title": format!("Sunshine • {}", app) }), false)
+            .await;
+        st.execute_sunshine_stream(Some(&target_device_id), &app, big_pic)
+            .await;
+        tokio::time::sleep(Duration::from_millis(1600)).await;
+        st.hide_overlay().await;
+    });
+    Ok(())
+}
+
+#[tauri::command]
 async fn cancel_game_mode(state: State<'_, AppState>) -> Result<(), String> {
     state.cancel_game_mode().await;
     Ok(())
@@ -362,12 +383,13 @@ async fn main() {
             // Build system tray menu
             let status_item = MenuItem::with_id(app, "status", "Статус: Активен", true, None::<&str>)?;
             let devices_item = MenuItem::with_id(app, "devices", "Список устройств в сети", true, None::<&str>)?;
+            let sunshine_item = MenuItem::with_id(app, "sunshine_desktop", "Демка экрана на ТВ (Sunshine)", true, None::<&str>)?;
             let settings_item = MenuItem::with_id(app, "settings", "Настройки (Ctrl+Shift+H)", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
 
             let menu = Menu::with_items(
                 app,
-                &[&status_item, &devices_item, &settings_item, &quit_item],
+                &[&status_item, &devices_item, &sunshine_item, &settings_item, &quit_item],
             )?;
 
             let mut tray_builder = TrayIconBuilder::new()
@@ -382,7 +404,7 @@ async fn main() {
                             trigger_picker_flow(st, false).await;
                         });
                     }
-                    "devices" => {
+                    "devices" | "sunshine_desktop" => {
                         let st = app.state::<AppState>().inner().clone();
                         tokio::spawn(async move {
                             trigger_picker_flow(st, false).await;
@@ -430,6 +452,7 @@ async fn main() {
         .invoke_handler(tauri::generate_handler![
             get_lan_devices,
             send_handoff,
+            start_sunshine_stream,
             cancel_game_mode,
             hide_overlay,
             set_overlay_interactive

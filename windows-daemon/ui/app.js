@@ -87,12 +87,37 @@
       left.appendChild(icon);
       left.appendChild(info);
 
+      const actions = document.createElement("div");
+      actions.className = "device-actions";
+
+      if (dev.device_type === "android_tv" || dev.device_type === "android_mobile") {
+        const streamBtn = document.createElement("button");
+        streamBtn.className = "stream-btn";
+        streamBtn.title = "Транслировать экран ПК через Sunshine";
+        streamBtn.textContent = "🖥 Демка";
+        streamBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          try {
+            await invoke("start_sunshine_stream", {
+              targetDeviceId: dev.device_id,
+              appName: "Desktop",
+              launchBigPicture: false,
+            });
+          } catch (err) {
+            console.error("start_sunshine_stream error:", err);
+            await invoke("hide_overlay");
+          }
+        });
+        actions.appendChild(streamBtn);
+      }
+
       const arrow = document.createElement("span");
       arrow.className = "device-arrow";
       arrow.textContent = "→";
+      actions.appendChild(arrow);
 
       item.appendChild(left);
-      item.appendChild(arrow);
+      item.appendChild(actions);
 
       item.addEventListener("click", async () => {
         try {
